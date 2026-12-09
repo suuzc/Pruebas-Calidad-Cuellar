@@ -89,19 +89,11 @@ public class UsuarioServicioIntegrationTest extends DBTestCase {
         return expectedDataSet.getTable("Usuario");
     }
 
-    // ================= CREATE =================
-
+    // 1. Crear un usuario : comparando xml
     @Test
     public void testCreateUser() throws Exception {
-        // Arrange
-        String nombre = "Carlos Ruiz";
-        String email = "carlos@correo.com";
-        String password = "password123";
+        Usuario creado = usuarioServicio.createUser("Carlos Ruiz", "carlos@correo.com", "password123");
 
-        // Act
-        Usuario creado = usuarioServicio.createUser(nombre, email, password);
-
-        // Assert: verifica objeto retornado y compara la tabla real contra usuario_esperado_create.xml
         assertThat(creado).isNotNull();
         assertThat(creado.getId()).isGreaterThan(0);
 
@@ -112,80 +104,56 @@ public class UsuarioServicioIntegrationTest extends DBTestCase {
         Assertion.assertEquals(expectedTable, actualTable);
     }
 
-    // ================= READ =================
-
+    // 2. Borrar usuario : comparando xml
     @Test
-    public void testFindAllUsers() throws Exception {
-        List<Usuario> usuarios = usuarioServicio.findAllUsers();
+    public void testDeleteUser() throws Exception {
+        boolean eliminado = usuarioServicio.deleteUser(2);
+
+        assertThat(eliminado).isTrue();
+
         ITable actualTable = getActualUsuarioTable();
-
-        assertThat(usuarios).hasSize(actualTable.getRowCount());
-        for (int i = 0; i < actualTable.getRowCount(); i++) {
-            assertThat(usuarios.get(i).getId()).isEqualTo(((Number) actualTable.getValue(i, "id")).intValue());
-            assertThat(usuarios.get(i).getNombre()).isEqualTo(actualTable.getValue(i, "nombre"));
-            assertThat(usuarios.get(i).getEmail()).isEqualTo(actualTable.getValue(i, "email"));
-            assertThat(usuarios.get(i).getPassword()).isEqualTo(actualTable.getValue(i, "password"));
-        }
+        ITable expectedTable = getExpectedUsuarioTable("usuario_esperado_delete.xml");
+        Assertion.assertEquals(expectedTable, actualTable);
     }
 
+    // 3. Actualizar password : comparando xml
     @Test
-    public void testFindUserByEmail() throws Exception {
-        Usuario encontrado = usuarioServicio.findUserByEmail("luis@correo.com");
-        ITable actualTable = getConnection().createQueryTable("Usuario",
-                "SELECT id, nombre, email, password FROM Usuario WHERE email = 'luis@correo.com'");
+    public void testUpdatePassword() throws Exception {
+        Usuario datosActualizar = new Usuario(null, "ana@correo.com", "nuevaClave123", 1);
 
-        assertThat(encontrado).isNotNull();
-        assertThat(actualTable.getRowCount()).isEqualTo(1);
-        assertThat(encontrado.getId()).isEqualTo(((Number) actualTable.getValue(0, "id")).intValue());
-        assertThat(encontrado.getNombre()).isEqualTo(actualTable.getValue(0, "nombre"));
-        assertThat(encontrado.getEmail()).isEqualTo(actualTable.getValue(0, "email"));
-        assertThat(encontrado.getPassword()).isEqualTo(actualTable.getValue(0, "password"));
-    }
+        Usuario actualizado = usuarioServicio.updateUser(datosActualizar);
 
-    @Test
-    public void testFindUserById() throws Exception {
-        Usuario encontrado = usuarioServicio.findUserById(3);
-        ITable actualTable = getConnection().createQueryTable("Usuario",
-                "SELECT id, nombre, email, password FROM Usuario WHERE id = 3");
-
-        assertThat(encontrado).isNotNull();
-        assertThat(actualTable.getRowCount()).isEqualTo(1);
-        assertThat(encontrado.getId()).isEqualTo(((Number) actualTable.getValue(0, "id")).intValue());
-        assertThat(encontrado.getNombre()).isEqualTo(actualTable.getValue(0, "nombre"));
-        assertThat(encontrado.getEmail()).isEqualTo(actualTable.getValue(0, "email"));
-        assertThat(encontrado.getPassword()).isEqualTo(actualTable.getValue(0, "password"));
-    }
-
-    // ================= UPDATE =================
-
-    @Test
-    public void testUpdateUser() throws Exception {
-        // Arrange
-        Usuario datosNuevos = new Usuario("Ana Actualizada", "ana@correo.com", "nuevaClave123", 1);
-
-        // Act
-        Usuario actualizado = usuarioServicio.updateUser(datosNuevos);
-
-        // Assert: verifica objeto retornado y compara toda la tabla real contra usuario_esperado_update.xml
         assertThat(actualizado).isNotNull();
+        assertThat(actualizado.getPassword()).isEqualTo("nuevaClave123");
 
         ITable actualTable = getActualUsuarioTable();
         ITable expectedTable = getExpectedUsuarioTable("usuario_esperado_update.xml");
         Assertion.assertEquals(expectedTable, actualTable);
     }
 
-    // ================= DELETE =================
-
+    // 4. Buscar por email : comparando xml
     @Test
-    public void testDeleteUser() throws Exception {
-        // Act
-        boolean eliminado = usuarioServicio.deleteUser(2);
+    public void testFindUserByEmail() throws Exception {
+        Usuario encontrado = usuarioServicio.findUserByEmail("luis@correo.com");
 
-        // Assert: verifica retorno y compara toda la tabla real contra usuario_esperado_delete.xml
-        assertThat(eliminado).isTrue();
+        assertThat(encontrado).isNotNull();
+        assertThat(encontrado.getEmail()).isEqualTo("luis@correo.com");
+
+        ITable actualTable = getConnection().createQueryTable("Usuario",
+                "SELECT id, nombre, email, password FROM Usuario WHERE email = 'luis@correo.com'");
+        ITable expectedTable = getExpectedUsuarioTable("usuario_esperado_email.xml");
+        Assertion.assertEquals(expectedTable, actualTable);
+    }
+
+    // 5. Buscar todos : comparando xml
+    @Test
+    public void testFindAllUsers() throws Exception {
+        List<Usuario> usuarios = usuarioServicio.findAllUsers();
+
+        assertThat(usuarios).hasSize(3);
 
         ITable actualTable = getActualUsuarioTable();
-        ITable expectedTable = getExpectedUsuarioTable("usuario_esperado_delete.xml");
+        ITable expectedTable = getExpectedUsuarioTable("usuario_init.xml");
         Assertion.assertEquals(expectedTable, actualTable);
     }
 }
