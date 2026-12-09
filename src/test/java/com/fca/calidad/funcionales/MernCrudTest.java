@@ -17,13 +17,14 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 
 public class MernCrudTest {
 
-    private static final String baseUrl = "https://mern-crud-mpfr.onrender.com/";
+    private String baseUrl;
 
     private WebDriver driver;
     private WebDriverWait wait;
 
     @BeforeEach
     public void setUp() {
+        baseUrl = "https://mern-crud-mpfr.onrender.com/";
         driver = new ChromeDriver();
         driver.manage().window().maximize();
         wait = new WebDriverWait(driver, Duration.ofSeconds(60));

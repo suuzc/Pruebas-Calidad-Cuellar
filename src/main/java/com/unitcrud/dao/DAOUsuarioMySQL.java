@@ -22,7 +22,7 @@ public class DAOUsuarioMySQL implements IDAOUsuario {
             // Set the URI for connecting the MySql database
             connection = DriverManager.getConnection("jdbc:mysql://localhost:3307/calidadSoftware2024", "root",
                     "123456");
-        } catch (Exception e) {
+        } catch (ClassNotFoundException | SQLException e) {
             System.out.println(e);
         }
     }
